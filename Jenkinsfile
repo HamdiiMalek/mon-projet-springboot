@@ -6,6 +6,7 @@ pipeline {
         BACKEND_IMAGE = "${DOCKER_HUB_USER}/devops-backend"
         FRONTEND_IMAGE = "${DOCKER_HUB_USER}/devops-frontend"
         DOCKER_CREDENTIALS_ID = "docker-hub-credentials"
+        SONAR_URL = "http://192.168.56.10:9000"
     }
 
     stages {
@@ -62,7 +63,11 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                echo "L'étape SonarQube est simulée (plugin non disponible sur ce serveur Jenkins)."
+                dir('backend') {
+                    withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+                        sh "mvn sonar:sonar -Dsonar.host.url=${SONAR_URL} -Dsonar.login=${SONAR_TOKEN} -Dsonar.projectKey=devops-backend -Dsonar.projectName=DevOps-Backend"
+                    }
+                }
             }
         }
 
@@ -100,7 +105,7 @@ pipeline {
 
     post {
         success {
-            echo "✅ Pipeline réussi ! Images poussées sur Docker Hub."
+            echo "✅ Pipeline réussi ! Images poussées sur Docker Hub et analyse SonarQube terminée."
         }
         failure {
             echo "❌ Pipeline échoué. Vérifie les logs."
