@@ -66,20 +66,16 @@ pipeline {
     }
 }
 
-        stage('Docker Build') {
+            stage('Docker Build') {
             parallel {
                 stage('Docker Build Backend') {
                     steps {
-                        script {
-                            docker.build("${BACKEND_IMAGE}:${env.BUILD_ID}", "./backend")
-                        }
+                        sh "docker build -t ${BACKEND_IMAGE}:${env.BUILD_ID} ./backend"
                     }
                 }
                 stage('Docker Build Frontend') {
                     steps {
-                        script {
-                            docker.build("${FRONTEND_IMAGE}:${env.BUILD_ID}", "./frontend")
-                        }
+                        sh "docker build -t ${FRONTEND_IMAGE}:${env.BUILD_ID} ./frontend"
                     }
                 }
             }
@@ -87,19 +83,20 @@ pipeline {
 
         stage('Docker Push') {
             steps {
-                script {
-                    docker.withRegistry('', DOCKER_CREDENTIALS_ID) {
-                        sh "docker push ${BACKEND_IMAGE}:${env.BUILD_ID}"
-                        sh "docker push ${FRONTEND_IMAGE}:${env.BUILD_ID}"
-                        sh "docker tag ${BACKEND_IMAGE}:${env.BUILD_ID} ${BACKEND_IMAGE}:latest"
-                        sh "docker tag ${FRONTEND_IMAGE}:${env.BUILD_ID} ${FRONTEND_IMAGE}:latest"
-                        sh "docker push ${BACKEND_IMAGE}:latest"
-                        sh "docker push ${FRONTEND_IMAGE}:latest"
-                    }
+                // Utilisation des identifiants configurés dans Jenkins
+                withCredentials([usernamePassword(credentialsId: DOCKER_CREDENTIALS_ID, passwordVariable: 'DOCKER_PASS', usernameVariable: 'DOCKER_USER')]) {
+                    sh 'echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin'
+                    
+                    sh "docker push ${BACKEND_IMAGE}:${env.BUILD_ID}"
+                    sh "docker push ${FRONTEND_IMAGE}:${env.BUILD_ID}"
+                    
+                    sh "docker tag ${BACKEND_IMAGE}:${env.BUILD_ID} ${BACKEND_IMAGE}:latest"
+                    sh "docker tag ${FRONTEND_IMAGE}:${env.BUILD_ID} ${FRONTEND_IMAGE}:latest"
+                    sh "docker push ${BACKEND_IMAGE}:latest"
+                    sh "docker push ${FRONTEND_IMAGE}:latest"
                 }
             }
         }
-    }
 
     post {
         success {
