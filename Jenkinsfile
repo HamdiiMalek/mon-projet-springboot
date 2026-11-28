@@ -65,7 +65,8 @@ pipeline {
             steps {
                 dir('backend') {
                     withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
-                        sh "mvn sonar:sonar -Dsonar.host.url=${SONAR_URL} -Dsonar.login=${SONAR_TOKEN} -Dsonar.projectKey=devops-backend -Dsonar.projectName=DevOps-Backend"
+                        // On utilise le nom complet du plugin pour que Maven le télécharge
+                        sh "mvn org.sonarsource.scanner.maven:sonar-maven-plugin:3.10.0.2594:sonar -Dsonar.host.url=${SONAR_URL} -Dsonar.login=${SONAR_TOKEN} -Dsonar.projectKey=devops-backend -Dsonar.projectName=DevOps-Backend"
                     }
                 }
             }
