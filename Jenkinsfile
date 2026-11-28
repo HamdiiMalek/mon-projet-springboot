@@ -61,12 +61,12 @@ pipeline {
         }
 
         stage('SonarQube Analysis') {
-    steps {
-        echo "L'étape SonarQube est simulée (plugin non disponible sur ce serveur Jenkins)."
-    }
-}
+            steps {
+                echo "L'étape SonarQube est simulée (plugin non disponible sur ce serveur Jenkins)."
+            }
+        }
 
-            stage('Docker Build') {
+        stage('Docker Build') {
             parallel {
                 stage('Docker Build Backend') {
                     steps {
@@ -83,7 +83,6 @@ pipeline {
 
         stage('Docker Push') {
             steps {
-                // Utilisation des identifiants configurés dans Jenkins
                 withCredentials([usernamePassword(credentialsId: DOCKER_CREDENTIALS_ID, passwordVariable: 'DOCKER_PASS', usernameVariable: 'DOCKER_USER')]) {
                     sh 'echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin'
                     
@@ -97,13 +96,14 @@ pipeline {
                 }
             }
         }
+    }
 
     post {
         success {
-            echo "Pipeline réussi ! Images poussées sur Docker Hub."
+            echo "✅ Pipeline réussi ! Images poussées sur Docker Hub."
         }
         failure {
-            echo "Pipeline échoué. Vérifie les logs."
+            echo "❌ Pipeline échoué. Vérifie les logs."
         }
     }
 }
