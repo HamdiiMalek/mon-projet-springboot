@@ -55,6 +55,7 @@ pipeline {
                 stage('Tests Frontend') {
                     steps {
                         dir('frontend') {
+                            // || true permet de ne pas faire planter le pipeline si les tests Angular échouent
                             sh 'npm test -- --watch=false || true'
                         }
                     }
@@ -66,7 +67,8 @@ pipeline {
             steps {
                 dir('backend') {
                     withSonarQubeEnv('SonarQube') {
-                        sh 'mvn sonar:sonar -Dsonar.projectKey=devops-backend -Dsonar.projectName=DevOps-Backend'
+                        // Utilisation du nom complet du plugin Maven pour SonarQube
+                        sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:3.10.0.2594:sonar -Dsonar.projectKey=devops-backend -Dsonar.projectName=DevOps-Backend'
                     }
                 }
             }
@@ -109,10 +111,10 @@ pipeline {
 
     post {
         success {
-            echo "Pipeline réussi ! Images poussées sur Docker Hub."
+            echo "🎉 Pipeline réussi ! Images poussées sur Docker Hub."
         }
         failure {
-            echo "Pipeline échoué. Vérifie les logs."
+            echo "❌ Pipeline échoué. Vérifie les logs."
         }
     }
 }
