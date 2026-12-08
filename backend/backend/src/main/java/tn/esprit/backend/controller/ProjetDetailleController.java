@@ -46,7 +46,10 @@ public class ProjetDetailleController {
     }
 
     @PutMapping("/assign-projet/{projetDetailleId}/{projetId}")
-    public ProjetDetaille assignProjetDetailleToProjet(@PathVariable Long projetDetailleId, @PathVariable Long projetId) {
+    public ProjetDetaille assignProjetDetailleToProjet(
+            @PathVariable Long projetDetailleId,
+            @PathVariable Long projetId) {
+        // Le controller ne fait qu'appeler le service
         return projetDetailleService.assignProjetDetailleToProjet(projetDetailleId, projetId);
     }
 }

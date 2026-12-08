@@ -60,9 +60,17 @@ public class EquipeServiceImpl implements IEquipeService {
 
     @Override
     public Equipe assignEquipeToProjet(Long equipeId, Long projetId) {
-        Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
-        Projet projet = projetRepository.findById(projetId).orElse(null);
+        // On lève une exception claire si l'équipe n'existe pas
+        Equipe equipe = equipeRepository.findById(equipeId)
+                .orElseThrow(() -> new RuntimeException("Equipe introuvable avec l'id : " + equipeId));
+
+        // On lève une exception claire si le projet n'existe pas
+        Projet projet = projetRepository.findById(projetId)
+                .orElseThrow(() -> new RuntimeException("Projet introuvable avec l'id : " + projetId));
+
+        // Maintenant, on est sûr que ni equipe ni projet ne sont null
         equipe.getProjets().add(projet);
+
         return equipeRepository.save(equipe);
     }
 }
