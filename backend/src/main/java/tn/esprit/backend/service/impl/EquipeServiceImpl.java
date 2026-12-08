@@ -60,7 +60,14 @@ public class EquipeServiceImpl implements IEquipeService {
 
     @Override
     public Equipe assignEquipeToProjet(Long equipeId, Long projetId) {
+
         Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
+
+        // ✅ Ajoute cette vérification :
+        if (equipe == null) {
+            // Tu peux renvoyer null, ou lancer une exception
+            return null;
+        }
         Projet projet = projetRepository.findById(projetId).orElse(null);
         equipe.getProjets().add(projet);
         return equipeRepository.save(equipe);
