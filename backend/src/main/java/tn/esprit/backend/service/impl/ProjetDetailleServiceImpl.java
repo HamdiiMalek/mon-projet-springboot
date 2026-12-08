@@ -49,9 +49,17 @@ public class ProjetDetailleServiceImpl implements IProjetDetailleService {
 
     @Override
     public ProjetDetaille assignProjetDetailleToProjet(Long projetDetailleId, Long projetId) {
-        ProjetDetaille projetDetaille = projetDetailleRepository.findById(projetDetailleId).orElse(null);
-        Projet projet = projetRepository.findById(projetId).orElse(null);
+        // 1. On sécurise projetDetaille
+        ProjetDetaille projetDetaille = projetDetailleRepository.findById(projetDetailleId)
+                .orElseThrow(() -> new RuntimeException("ProjetDetaille introuvable avec l'id : " + projetDetailleId));
+
+        // 2. On sécurise projet
+        Projet projet = projetRepository.findById(projetId)
+                .orElseThrow(() -> new RuntimeException("Projet introuvable avec l'id : " + projetId));
+
+        // 3. Maintenant on peut utiliser les objets sans risque de crash
         projetDetaille.setProjet(projet);
+
         return projetDetailleRepository.save(projetDetaille);
     }
 }
